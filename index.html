@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School API Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <div>
+        <p class="eyebrow">School management</p>
+        <h1>API console</h1>
+      </div>
+      <div class="api-status"><span class="status-dot"></span><span id="statusText">Ready to connect</span></div>
+    </header>
+
+    <section class="workspace" aria-label="API request console">
+      <div class="request-panel panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Request builder</p>
+            <h2>Run an operation</h2>
+          </div>
+          <span class="method-chip" id="methodChip">GET</span>
+        </div>
+
+        <label class="field-label" for="method">Method</label>
+        <select id="method">
+          <option value="GET_ALL">GET · list students</option>
+          <option value="GET_ONE">GET · one student</option>
+          <option value="POST">POST · create student</option>
+          <option value="DELETE">DELETE · remove student</option>
+        </select>
+
+        <label class="field-label" for="studentId">Student ID <span class="optional">optional</span></label>
+        <input id="studentId" type="number" min="1" placeholder="e.g. 12">
+        <p class="field-hint" id="idHint">No ID needed for the student list.</p>
+
+        <div id="bodySection" class="body-section is-hidden">
+          <div class="label-row">
+            <label class="field-label" for="requestBody">JSON body</label>
+            <button class="text-button" id="sampleButton" type="button">Use sample</button>
+          </div>
+          <textarea id="requestBody" spellcheck="false" placeholder='{"name":"Amina Yusuf","email":"amina@example.com","grade":8}'></textarea>
+          <p class="field-hint">POST needs name, email, and grade. PATCH accepts any of those fields.</p>
+        </div>
+
+        <button class="execute-button" id="executeButton" type="button">
+          <span>Execute request</span>
+          <span class="arrow" aria-hidden="true">&#8594;</span>
+        </button>
+        <p class="shortcut-hint">Tip: press <kbd>Ctrl</kbd> <span>+</span> <kbd>Enter</kbd> to execute</p>
+      </div>
+
+      <div class="result-panel panel">
+        <div class="panel-heading result-heading">
+          <div>
+            <p class="eyebrow">Response</p>
+            <h2>Result</h2>
+          </div>
+          <span class="response-time" id="responseTime">-- ms</span>
+        </div>
+        <div class="result-meta">
+          <span class="response-code" id="responseCode">Waiting</span>
+          <span id="responseRoute">No request yet</span>
+        </div>
+        <pre id="result" aria-live="polite"><code>Choose an operation and execute it to see the API response here.</code></pre>
+      </div>
+    </section>
+
+    <footer>
+      <span>Connected to</span>
+      <code id="apiBaseLabel">http://localhost:5000</code>
+      <span class="footer-separator">·</span>
+      <a id="healthLink" href="http://localhost:5000/health" target="_blank" rel="noreferrer">Check API health &#8599;</a>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
