@@ -1,5 +1,5 @@
 const apiProtocol = window.location.protocol === "https:" ? "https:" : "http:";
-const apiHost = "127.0.0.1";
+const apiHost = window.location.hostname || "127.0.0.1";
 const API_GET_ONE = `${apiProtocol}//${apiHost}:5001`;
 const API_GET = `${apiProtocol}//${apiHost}:5002`;
 const API_CREATE = `${apiProtocol}//${apiHost}:5003`;
