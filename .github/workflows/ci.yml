@@ -9,6 +9,7 @@ on:
 
 env:
   WORKING_DIR: app
+  INFRA_DIR: infra/frontend
   DOCKER_REPOSITORY: ${{ vars.DOCKERHUB_USERNAME }}/devops_testing
   IMAGE_NAME: "frontend"
   IMAGE_TAG: ${{ github.sha }}
@@ -89,6 +90,9 @@ jobs:
     name: Release Tag
     runs-on: [self-hosted, linux]
     needs: docker
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    outputs:
+      tag_name: ${{ steps.create-release.outputs.tag_name }}
     env:
       GH_VERSION: 2.106.0
     steps:
@@ -106,6 +110,7 @@ jobs:
           fi
 
       - name: Create Tag and Release
+        id: create-release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: v1.0.${{ github.run_number }}
@@ -113,3 +118,57 @@ jobs:
           gh release create "$TAG_NAME" \
             --title "Release $TAG_NAME" \
             --generate-notes
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+
+  merge-infra:
+    name: Merge Infra Changes
+    runs-on: [self-hosted, linux]
+    needs: release-tag
+    env:
+      TAG_NAME: ${{ needs.release-tag.outputs.tag_name }}
+    steps:
+      - name: Checkout infra repository
+        uses: actions/checkout@v7
+        with:
+          repository: Rj-DevOps-Proj/infra
+          ref: main
+          path: infra
+          token: ${{ secrets.INFRA_REPO_TOKEN }}
+
+      - name: Install GitHub CLI (if missing)
+        env:
+          GH_VERSION: 2.106.0
+        run: |
+          set -euo pipefail
+          if ! command -v gh &> /dev/null; then
+            mkdir -p ~/.local/bin
+            curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" | tar xz -C /tmp
+            mv "/tmp/gh_${GH_VERSION}_linux_amd64/bin/gh" ~/.local/bin/gh
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+
+      - uses: hashicorp/setup-terraform@v4
+      - name: Versioning & Formatting
+        working-directory: ${{ env.INFRA_DIR }}
+        run: |
+          sed -i '/app_version/c\version="${TAG_NAME}"' terraform.tfvars && terraform fmt
+          terraform fmt
+
+      - name: Create infra pull request
+        working-directory: infra
+        env:
+          GH_TOKEN: ${{ secrets.INFRA_REPO_TOKEN }}
+        run: |
+          branch="update-frontend-${TAG_NAME}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add frontend/terraform.tfvars
+          git commit -m "Update frontend version to ${TAG_NAME}"
+          git push --set-upstream origin "$branch"
+          gh pr create \
+            --repo Rj-DevOps-Proj/infra \
+            --base main \
+            --head "$branch" \
+            --title "Update frontend version to ${TAG_NAME}" \
+            --body "Update the frontend version to ${TAG_NAME}."
