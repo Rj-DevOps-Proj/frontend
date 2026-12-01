@@ -150,7 +150,7 @@ jobs:
       - name: Versioning & Formatting
         working-directory: ${{ env.INFRA_DIR }}
         run: |
-          sed -i '/app_version/c\version="${TAG_NAME}"' terraform.tfvars && terraform fmt
+          sed -i '/app_version/c\app_version="${TAG_NAME}"' terraform.tfvars && terraform fmt
           terraform fmt
 
       - name: Create infra pull request
