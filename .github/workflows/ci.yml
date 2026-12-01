@@ -153,7 +153,7 @@ jobs:
           sed -i '/version/c\app_version="${{env.TAG_NAME}}"' terraform.tfvars && terraform fmt
           terraform fmt
 
-      - name: Create infra pull request
+      - name: Create infra PR
         working-directory: infra
         env:
           GH_TOKEN: ${{ secrets.INFRA_REPO_TOKEN }}
