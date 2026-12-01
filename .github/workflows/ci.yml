@@ -141,16 +141,16 @@ jobs:
           set -euo pipefail
           if ! command -v gh &> /dev/null; then
             mkdir -p ~/.local/bin
-            curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" | tar xz -C /tmp
-            mv "/tmp/gh_${GH_VERSION}_linux_amd64/bin/gh" ~/.local/bin/gh
-            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            curl -fsSL "https://github.com/cli/cli/releases/download/v${{env.GH_VERSION}}/gh_${{env.GH_VERSION}}_linux_amd64.tar.gz" | tar xz -C /tmp
+            mv "/tmp/gh_${{env.GH_VERSION}}_linux_amd64/bin/gh" ~/.local/bin/gh
+            echo "$HOME/.local/bin" >> $GITHUB_PATH
           fi
 
       - uses: hashicorp/setup-terraform@v4
       - name: Versioning & Formatting
         working-directory: ${{ env.INFRA_DIR }}
         run: |
-          sed -i '/version/c\app_version="${TAG_NAME}"' terraform.tfvars && terraform fmt
+          sed -i '/version/c\app_version="${{env.TAG_NAME}}"' terraform.tfvars && terraform fmt
           terraform fmt
 
       - name: Create infra pull request
@@ -158,16 +158,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.INFRA_REPO_TOKEN }}
         run: |
-          branch="update-frontend-${TAG_NAME}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          branch="update-frontend-${{env.TAG_NAME}}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add frontend/terraform.tfvars
-          git commit -m "Update frontend version to ${TAG_NAME}"
+          git commit -m "Update frontend version to ${{env.TAG_NAME}}"
           git push --set-upstream origin "$branch"
           gh pr create \
             --repo Rj-DevOps-Proj/infra \
             --base main \
             --head "$branch" \
-            --title "Update frontend version to ${TAG_NAME}" \
-            --body "Update the frontend version to ${TAG_NAME}."
+            --title "Update frontend version to ${{env.TAG_NAME}}" \
+            --body "Update the frontend version to ${{env.TAG_NAME}}."
