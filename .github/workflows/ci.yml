@@ -120,8 +120,8 @@ jobs:
             --generate-notes
           echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
 
-  merge-infra:
-    name: Merge Infra Changes
+  deploy-infra:
+    name: Deploy
     runs-on: [self-hosted, linux]
     needs: release-tag
     env:
