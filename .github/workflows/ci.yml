@@ -132,7 +132,7 @@ jobs:
         with:
           repository: ${{ env.INFRA_REPO }}
           ref: main
-          path: frontend
+          path: infra
           token: ${{ secrets.INFRA_REPO_TOKEN }}
 
       - name: Install GitHub CLI (if missing)
