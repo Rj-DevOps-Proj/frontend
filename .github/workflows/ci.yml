@@ -156,7 +156,7 @@ jobs:
           terraform fmt
 
       - name: Create infra PR
-        working-directory: ${{ env.INFRA_DIR_PATH }}
+        working-directory: infra
         env:
           GH_TOKEN: ${{ secrets.INFRA_REPO_TOKEN }}
         run: |
