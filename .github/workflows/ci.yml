@@ -1,4 +1,4 @@
-name: Frontend CI/CD Pipeline
+name: frontend CI/CD Pipeline
 
 on:
   push:
@@ -8,10 +8,11 @@ on:
 
 env:
   WORKING_DIR: app
-  INFRA_DIR: infra/frontend
+  INFRA_DIR_PATH: infra/frontend
+  INFRA_DIR_NAME: frontend
   INFRA_REPO: Rj-DevOps-Proj/infra
   DOCKER_REPO: ${{ vars.DOCKERHUB_USERNAME }}/devops_testing
-  IMAGE_NAME: "frontend"
+  IMAGE_NAME: frontend
   IMAGE_TAG: ${{ github.sha }}
 
 defaults:
@@ -149,26 +150,26 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v4
       - name: Versioning & Formatting
-        working-directory: ${{ env.INFRA_DIR }}
+        working-directory: ${{ env.INFRA_DIR_PATH }}
         run: |
           sed -i '/version/c\app_version="${{env.TAG_NAME}}"' terraform.tfvars && terraform fmt
           terraform fmt
 
       - name: Create infra PR
-        working-directory: infra
+        working-directory: ${{ env.INFRA_DIR_PATH }}
         env:
           GH_TOKEN: ${{ secrets.INFRA_REPO_TOKEN }}
         run: |
-          branch="update-frontend-${{env.TAG_NAME}}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          branch="update-${{env.INFRA_DIR_NAME}}-${{env.TAG_NAME}}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add frontend/terraform.tfvars
-          git commit -m "Update frontend version to ${{env.TAG_NAME}}"
+          git add ${{ env.INFRA_DIR_NAME }}/terraform.tfvars
+          git commit -m "Update ${{env.INFRA_DIR_NAME}} version to ${{env.TAG_NAME}}"
           git push --set-upstream origin "$branch"
           gh pr create \
             --repo ${{ env.INFRA_REPO }} \
             --base main \
             --head "$branch" \
-            --title "Update frontend version to ${{env.TAG_NAME}}" \
-            --body "Update the frontend version to ${{env.TAG_NAME}}."
+            --title "Update ${{env.INFRA_DIR_NAME}} version to ${{env.TAG_NAME}}" \
+            --body "Update the ${{env.INFRA_DIR_NAME}} version to ${{env.TAG_NAME}}."
